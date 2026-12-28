@@ -35,16 +35,24 @@ No local build needed.
 | `ferro-explorer.exe` | File explorer (drives, folders, files, open/navigate/path) | active |
 | `ferro-settings.exe` | System info, shell install/restore, safe-apply controls | active |
 
-## What FerroShell replaces
+## Windows cheezen jo FerroShell replace karta / karega
 
-| Windows piece | FerroShell replacement | What it does |
-|---|---|---|
-| `explorer.exe` shell (taskbar) | `ferro-taskbar.exe` | Running app buttons, Start button, clock, RAM indicator, right-click actions |
-| Desktop surface | `ferro-desktop.exe` | Wallpaper surface, desktop icons from your Desktop folder, open apps/files, right-click menu |
-| Start menu | `ferro-start.exe` | App search/launch from Start Menu shortcuts, Lock/Sleep/Restart/Shutdown/Task Manager |
-| File Explorer | `ferro-explorer.exe` | Drives, folder navigation, path bar, file open, sizes, keyboard navigation |
-| Shell host | `ferro-shell.exe` | Starts/watches components, installs/restores Winlogon shell safely |
-| Settings surface | `ferro-settings.exe` | System/RAM info, shell status, install/restore shell |
+| Windows component | Status | FerroShell me | Kya benefit |
+|---|---:|---|---|
+| Explorer.exe (shell host) | active | `ferro-shell.exe` | Chhota native host, watchdog, reversible shell install |
+| Taskbar | active | `ferro-taskbar.exe` | Running apps, Start, clock, RAM indicator; no XAML/WebView |
+| Desktop | active | `ferro-desktop.exe` | Wallpaper + icons + context actions; direct Win32 draw |
+| Start Menu | active | `ferro-start.exe` | Fast app search/launch, power actions |
+| File Explorer | active | `ferro-explorer.exe` | Drives/folders/files/path/nav; light native UI |
+| Settings (shell/settings surface) | active | `ferro-settings.exe` | Shell control + system/RAM info |
+| Windows Search UI surface | planned | Start search inside `ferro-start` | Fast local app search, no heavy web suggestions |
+| Tray/Action center surface | planned | taskbar tray module | Native icons/clock/volume/network/battery |
+| Run dialog / launcher | planned | start/run module | Instant launch |
+| Notification/toast surface | planned | native notification module | Lightweight |
+| Store app surface (heavy UI) | planned (light) | native app catalog/launcher (future) | Store *app* ko replace nahi, uska heavy shell surface replace/light karna |
+| Lock/logon shell integration | planned | shellhost integration | Controlled, reversible |
+
+> Note: Windows core kernel/services/drivers replace nahi hote. FerroShell shell/UI layer replace karta hai (Explorer/shell surfaces), safely aur reversible tareeqe se.
 
 ## Normal Windows vs FerroShell (Rust)
 
