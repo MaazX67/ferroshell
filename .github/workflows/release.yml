@@ -15,6 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
       - uses: Swatinem/rust-cache@v2
 
       - name: Build release
@@ -24,14 +26,21 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item target/release/same-taskbar.exe dist/ferro-taskbar.exe
-          Copy-Item target/release/ferro-start.exe dist/ferro-start.exe
-          Copy-Item target/release/ferro-explorer.exe dist/ferro-explorer.exe
-          Compress-Archive -Path dist/* -DestinationPath dist/ferroshell-windows-x64.zip -Force
+          $bins = @("ferro-shell.exe","ferro-taskbar.exe","ferro-desktop.exe","ferro-start.exe","ferro-explorer.exe","ferro-settings.exe")
+          foreach($b in $bins){ Copy-Item "target/release/$b" "dist/$b" -Force }
+          @"
+          Run ferro-shell.exe for full shell.
+          Install as shell (ADMIN): .\ferro-shell.exe --install-shell
+          Restore Explorer: .\ferro-shell.exe --restore-explorer
+          "@ | Set-Content dist/README-RUN.txt -Encoding UTF8
+          Compress-Archive -Path dist/* -DestinationPath ferroshell-windows-x64.zip -Force
 
       - name: Upload release
         uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: dist/ferroshell-windows-x64.zip
+          files: ferroshell-windows-x64.zip
           generate_release_notes: true
+          body: |
+            FerroShell Windows x64 release.
+            Contains: ferro-shell, ferro-taskbar, ferro-desktop, ferro-start, ferro-explorer, ferro-settings.
+            Native Rust, no WebView/Electron.
