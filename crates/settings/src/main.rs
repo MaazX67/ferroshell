@@ -81,7 +81,7 @@ fn wallpaper() -> String {
 
 fn set_shell(value: &str) -> std::result::Result<(), String> {
     unsafe {
-        let mut key: HKEY = HKEY::default();
+        let mut key: HKEY = std::mem::zeroed();
         let path = wide("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon");
         let status = RegOpenKeyExW(HKEY_LOCAL_MACHINE, PCWSTR(path.as_ptr()), 0, KEY_SET_VALUE, &mut key);
         if status.0 != 0 { return Err(format!("RegOpenKeyExW failed: {} (run as Administrator)", status.0)); }

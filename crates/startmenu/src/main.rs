@@ -12,7 +12,7 @@ use windows::Win32::Graphics::Gdi::{
     SetBkMode, SetTextColor, DT_LEFT, DT_SINGLELINE, DT_VCENTER, PAINTSTRUCT, TRANSPARENT,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::System::Shutdown::{ExitWindowsEx, EWX_REBOOT, EWX_SHUTDOWN, SHTDN_REASON_NONE};
+use windows::Win32::System::Shutdown::{ExitWindowsEx, EWX_REBOOT, EWX_SHUTDOWN, SHUTDOWN_REASON};
 use windows::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
 use windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -62,8 +62,8 @@ fn launch(path: &PathBuf) {
 fn power(action: &str) {
     unsafe {
         match action {
-            "shutdown" => { let _ = ExitWindowsEx(EWX_SHUTDOWN, SHTDN_REASON_NONE); }
-            "restart" => { let _ = ExitWindowsEx(EWX_REBOOT, SHTDN_REASON_NONE); }
+            "shutdown" => { let _ = ExitWindowsEx(EWX_SHUTDOWN, SHUTDOWN_REASON(0)); }
+            "restart" => { let _ = ExitWindowsEx(EWX_REBOOT, SHUTDOWN_REASON(0)); }
             "lock" => { let _ = std::process::Command::new("rundll32.exe").args(["user32.dll,LockWorkStation"]).spawn(); }
             "sleep" => { let _ = std::process::Command::new("rundll32.exe").args(["powrprof.dll,SetSuspendState", "0,1,0"]).spawn(); }
             "taskmgr" => { let _ = std::process::Command::new("taskmgr.exe").spawn(); }

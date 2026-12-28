@@ -47,7 +47,7 @@ fn wide(s: &str) -> Vec<u16> {
 
 fn set_shell_value(value: &str) -> Result<()> {
     unsafe {
-        let mut key: HKEY = HKEY::default();
+        let mut key: HKEY = std::mem::zeroed();
         let path = wide("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon");
         let status = RegOpenKeyExW(HKEY_LOCAL_MACHINE, PCWSTR(path.as_ptr()), 0, KEY_SET_VALUE, &mut key);
         if status.0 != 0 {
