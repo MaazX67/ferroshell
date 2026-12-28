@@ -54,7 +54,7 @@ fn set_shell_value(value: &str) -> Result<()> {
             anyhow::bail!("RegOpenKeyExW failed: {}", status.0);
         }
         let name = wide("Shell");
-        let mut data: Vec<u16> = wide(value);
+        let data: Vec<u16> = wide(value);
         let bytes = (data.len() * 2) as u32;
         let status = RegSetValueExW(key, PCWSTR(name.as_ptr()), 0, REG_SZ, Some(std::slice::from_raw_parts(data.as_ptr() as *const u8, bytes as usize)));
         let _ = RegCloseKey(key);

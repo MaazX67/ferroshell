@@ -1,9 +1,7 @@
 #![windows_subsystem = "windows"]
 
 use anyhow::Result;
-use std::ffi::OsString;
-use std::os::windows::ffi::OsStringExt;
-use std::path::{PathBuf};
+use std::path::PathBuf;
 use std::sync::Mutex;
 
 use windows::core::{w, PCWSTR};
@@ -23,7 +21,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_PAINT, WNDCLASSW, WS_EX_APPWINDOW, WS_OVERLAPPEDWINDOW,
     WS_VISIBLE,
 };
-use windows::Win32::UI::Shell::{ShellExecuteW, SHGetKnownFolderPath, FOLDERID_Desktop, KF_FLAG_DEFAULT};
+use windows::Win32::UI::Shell::ShellExecuteW;
 
 #[derive(Clone)]
 struct Entry {
@@ -269,7 +267,7 @@ fn main() -> Result<()> {
         let hinstance = GetModuleHandleW(None)?;
         let class_name = w!("FerroShell.Explorer");
         let wc = WNDCLASSW {
-            hInstance: hinstance,
+            hInstance: hinstance.into(),
             lpszClassName: class_name,
             lpfnWndProc: Some(wnd_proc),
             hCursor: LoadCursorW(None, IDC_ARROW)?,

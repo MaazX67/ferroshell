@@ -4,20 +4,21 @@ use anyhow::Result;
 use std::sync::Mutex;
 
 use windows::core::{w, PCWSTR};
-use windows::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
+    InvalidateRect,
     BeginPaint, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect, SetBkMode,
     SetTextColor, DT_LEFT, DT_SINGLELINE, DT_VCENTER, PAINTSTRUCT, TRANSPARENT,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Registry::{
     RegCloseKey, RegGetValueW, RegOpenKeyExW, RegSetValueExW, HKEY, HKEY_CURRENT_USER,
-    HKEY_LOCAL_MACHINE, KEY_READ, KEY_SET_VALUE, REG_SZ, RRF_RT_REG_SZ,
+    HKEY_LOCAL_MACHINE, KEY_SET_VALUE, REG_SZ, RRF_RT_REG_SZ,
 };
 use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DispatchMessageW, GetClientRect, GetMessageW, InvalidateRect,
+    CreateWindowExW, DefWindowProcW, DispatchMessageW, GetClientRect, GetMessageW,
     LoadCursorW, PostQuitMessage, RegisterClassW, SetForegroundWindow, ShowWindow, TranslateMessage,
     IDC_ARROW, MSG, SW_SHOW, WM_COMMAND, WM_CREATE, WM_DESTROY, WM_LBUTTONDOWN, WM_PAINT,
     WNDCLASSW, WS_EX_APPWINDOW, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
@@ -163,7 +164,7 @@ fn paint(hwnd: HWND) {
         for (id, label) in buttons {
             let _ = id;
             let br = CreateSolidBrush(rgb("#243041"));
-            let mut brc = RECT { left: 20, top: y, right: 520, bottom: y + 34 };
+            let brc = RECT { left: 20, top: y, right: 520, bottom: y + 34 };
             let _ = FillRect(hdc, &brc, br);
             let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(br.0));
             draw_label(hdc, label, &mut RECT { left: 30, top: y+4, right: 510, bottom: y+30 }, "#ffffff");
@@ -217,7 +218,7 @@ fn main() -> Result<()> {
         let hinstance = GetModuleHandleW(None)?;
         let class_name = w!("FerroShell.Settings");
         let wc = WNDCLASSW {
-            hInstance: hinstance,
+            hInstance: hinstance.into(),
             lpszClassName: class_name,
             lpfnWndProc: Some(wnd_proc),
             hCursor: LoadCursorW(None, IDC_ARROW)?,

@@ -238,7 +238,7 @@ fn main() -> Result<()> {
         let hinstance = GetModuleHandleW(None)?;
         let class_name = w!("FerroShell.Taskbar");
         let wc = WNDCLASSW {
-            hInstance: hinstance,
+            hInstance: hinstance.into(),
             lpszClassName: class_name,
             lpfnWndProc: Some(wnd_proc),
             hCursor: LoadCursorW(None, IDC_ARROW)?,

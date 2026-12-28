@@ -9,9 +9,9 @@ use std::sync::Mutex;
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, CreateFontW, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect,
-    InvalidateRect, SelectObject, SetBkMode, SetTextColor, TextOutW, DT_LEFT, DT_SINGLELINE,
-    DT_VCENTER, HFONT, HGDIOBJ, PAINTSTRUCT, TRANSPARENT,
+    BeginPaint, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect,
+    InvalidateRect, SetBkMode, SetTextColor, DT_LEFT, DT_SINGLELINE,
+    DT_VCENTER, PAINTSTRUCT, TRANSPARENT,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
@@ -19,7 +19,7 @@ use windows::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CON
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW,
     GetClientRect, GetCursorPos, GetMessageW, GetSystemMetrics, LoadCursorW, PostQuitMessage,
-    RegisterClassW, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage, HICON, HMENU,
+    RegisterClassW, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage,
     IDC_ARROW, MF_STRING, MSG, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
     SW_SHOW, TPM_RIGHTBUTTON, WM_COMMAND, WM_CONTEXTMENU, WM_CREATE, WM_DESTROY,
     WM_LBUTTONDBLCLK, WM_PAINT, WM_RBUTTONUP, WNDCLASSW, WS_POPUP, WS_VISIBLE,
@@ -246,7 +246,7 @@ fn main() -> Result<()> {
         let hinstance = GetModuleHandleW(None)?;
         let class_name = w!("FerroShell.Desktop");
         let wc = WNDCLASSW {
-            hInstance: hinstance,
+            hInstance: hinstance.into(),
             lpszClassName: class_name,
             lpfnWndProc: Some(wnd_proc),
             hCursor: LoadCursorW(None, IDC_ARROW)?,
