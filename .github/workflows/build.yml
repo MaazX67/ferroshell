@@ -23,12 +23,41 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Build release
-        run: cargo build --workspace --release
+        id: build
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo build --workspace --release 2>&1 | tee build.log
+        continue-on-error: true
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+
+      - name: Build log summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f build.log ]; then
+            echo "## Build log (tail)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 200 build.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Fail if build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1
 
       - name: Test
+        if: steps.build.outcome == 'success'
         run: cargo test --workspace
 
       - name: Package
+        if: steps.build.outcome == 'success'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
@@ -58,13 +87,14 @@ jobs:
           Compress-Archive -Path dist/* -DestinationPath ferroshell-windows-x64.zip -Force
 
       - name: Upload artifact
+        if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: ferroshell-windows-x64
           path: ferroshell-windows-x64.zip
 
       - name: Publish rolling release (main)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: steps.build.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
