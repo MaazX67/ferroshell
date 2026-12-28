@@ -127,7 +127,7 @@ fn paint(hwnd: HWND) {
         let _ = GetClientRect(hwnd, &mut rc);
         let bg = CreateSolidBrush(rgb("#101418"));
         let _ = FillRect(hdc, &rc, bg);
-        let _ = DeleteObject(bg);
+        let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(bg.0));
         SetBkMode(hdc, TRANSPARENT);
 
         let mut y = 18;
@@ -165,7 +165,7 @@ fn paint(hwnd: HWND) {
             let br = CreateSolidBrush(rgb("#243041"));
             let mut brc = RECT { left: 20, top: y, right: 520, bottom: y + 34 };
             let _ = FillRect(hdc, &brc, br);
-            let _ = DeleteObject(br);
+            let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(br.0));
             draw_label(hdc, label, &mut RECT { left: 30, top: y+4, right: 510, bottom: y+30 }, "#ffffff");
             y += 44;
         }
@@ -214,7 +214,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
 fn main() -> Result<()> {
     let _ = unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
     unsafe {
-        let hinstance: HINSTANCE = GetModuleHandleW(None)?.into();
+        let hinstance = GetModuleHandleW(None)?;
         let class_name = w!("FerroShell.Settings");
         let wc = WNDCLASSW {
             hInstance: hinstance,

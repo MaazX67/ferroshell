@@ -140,7 +140,7 @@ fn paint(hwnd: HWND) {
 
         let brush = CreateSolidBrush(rgb("#0f1720"));
         let _ = FillRect(hdc, &rc, brush);
-        let _ = DeleteObject(brush);
+        let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(brush.0));
 
         SetBkMode(hdc, TRANSPARENT);
         SetTextColor(hdc, rgb("#e6edf3"));
@@ -163,7 +163,7 @@ fn paint(hwnd: HWND) {
             // icon box
             let b = CreateSolidBrush(rgb("#1e2a36"));
             let _ = FillRect(hdc, &ir, b);
-            let _ = DeleteObject(b);
+            let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(b.0));
 
             let label = if icon.name.len() > 14 { format!("{}...", &icon.name[..14]) } else { icon.name.clone() };
             let mut lw = wide(&label);
@@ -243,7 +243,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
 fn main() -> Result<()> {
     let _ = unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
     unsafe {
-        let hinstance: HINSTANCE = GetModuleHandleW(None)?.into();
+        let hinstance = GetModuleHandleW(None)?;
         let class_name = w!("FerroShell.Desktop");
         let wc = WNDCLASSW {
             hInstance: hinstance,

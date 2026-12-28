@@ -89,7 +89,7 @@ fn paint(hwnd: HWND) {
 
         let bg = CreateSolidBrush(rgb("#141414"));
         let _ = FillRect(hdc, &rc, bg);
-        let _ = DeleteObject(bg);
+        let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(bg.0));
         SetBkMode(hdc, TRANSPARENT);
 
         draw_label(hdc, "FerroShell", &mut RECT { left: 20, top: 16, right: rc.right - 20, bottom: 44 }, "#7dd3fc");
@@ -100,7 +100,7 @@ fn paint(hwnd: HWND) {
         let sbr = CreateSolidBrush(rgb("#222222"));
         let mut src = RECT { left: 20, top: 76, right: rc.right - 20, bottom: 108 };
         let _ = FillRect(hdc, &src, sbr);
-        let _ = DeleteObject(sbr);
+        let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(sbr.0));
         draw_label(hdc, &search, &mut RECT { left: 28, top: 78, right: rc.right - 28, bottom: 106 }, if filter.is_empty() { "#777777" } else { "#ffffff" });
 
         draw_label(hdc, "Apps", &mut RECT { left: 20, top: 120, right: 200, bottom: 142 }, "#9aa7b2");
@@ -112,7 +112,7 @@ fn paint(hwnd: HWND) {
             if i == sel {
                 let br = CreateSolidBrush(rgb("#2a2a2a"));
                 let _ = FillRect(hdc, &row, br);
-                let _ = DeleteObject(br);
+                let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(br.0));
             }
             let name = app.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "app".into());
             draw_label(hdc, &name, &mut RECT { left: 28, top: y, right: rc.right - 28, bottom: y + 26 }, "#e6edf3");
@@ -179,7 +179,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
 fn main() -> Result<()> {
     let _ = unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
     unsafe {
-        let hinstance: HINSTANCE = GetModuleHandleW(None)?.into();
+        let hinstance = GetModuleHandleW(None)?;
         let class_name = w!("FerroShell.Start");
         let wc = WNDCLASSW {
             hInstance: hinstance,

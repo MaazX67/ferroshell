@@ -96,7 +96,7 @@ fn paint(hwnd: HWND) {
 
         let bg = CreateSolidBrush(rgb("#181818"));
         let _ = FillRect(hdc, &rc, bg);
-        let _ = DeleteObject(bg);
+        let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(bg.0));
 
         SetBkMode(hdc, TRANSPARENT);
 
@@ -104,7 +104,7 @@ fn paint(hwnd: HWND) {
         let start_rc = RECT { left: 6, top: 6, right: 96, bottom: rc.bottom - 6 };
         let start_br = CreateSolidBrush(rgb("#2d6cdf"));
         let _ = FillRect(hdc, &start_rc, start_br);
-        let _ = DeleteObject(start_br);
+        let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(start_br.0));
         SetTextColor(hdc, rgb("#ffffff"));
         let mut s = start_rc;
         draw_text(hdc, "Ferro", &mut s, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
@@ -122,7 +122,7 @@ fn paint(hwnd: HWND) {
             let color = if w.active { "#3a3a3a" } else { "#252525" };
             let br = CreateSolidBrush(rgb(color));
             let _ = FillRect(hdc, &brc, br);
-            let _ = DeleteObject(br);
+            let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(br.0));
             SetTextColor(hdc, if w.active { rgb("#ffffff") } else { rgb("#d0d0d0") });
             let mut label_rc = RECT { left: brc.left + 8, top: brc.top, right: brc.right - 8, bottom: brc.bottom };
             let label = if w.title.len() > 22 { format!("{}…", &w.title[..22]) } else { w.title.clone() };
@@ -235,7 +235,7 @@ fn main() -> Result<()> {
     let cfg = TaskbarConfig::default();
 
     unsafe {
-        let hinstance: HINSTANCE = GetModuleHandleW(None)?.into();
+        let hinstance = GetModuleHandleW(None)?;
         let class_name = w!("FerroShell.Taskbar");
         let wc = WNDCLASSW {
             hInstance: hinstance,

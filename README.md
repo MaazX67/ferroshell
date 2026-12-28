@@ -35,19 +35,31 @@ No local build needed.
 | `ferro-explorer.exe` | File explorer (drives, folders, files, open/navigate/path) | active |
 | `ferro-settings.exe` | System info, shell install/restore, safe-apply controls | active |
 
-## Why Rust
+## What FerroShell replaces
 
-The Windows shell stack carries heavy runtime cost. FerroShell's goal is the opposite: small native binaries with predictable memory use.
-
-| Area | Typical Windows shell stack | FerroShell direction |
+| Windows piece | FerroShell replacement | What it does |
 |---|---|---|
-| Runtime | large system components + web/managed surfaces in places | native Win32 + Rust |
-| RAM | high baseline, many background services | small per-component processes, no GC |
-| CPU idle | background activity | draw/update only when needed |
-| Binary size | large installed footprint | release build uses `opt-level=z`, LTO, strip, `panic=abort` |
-| Safety | manual memory risks in native code | Rust memory safety for most shell logic |
+| `explorer.exe` shell (taskbar) | `ferro-taskbar.exe` | Running app buttons, Start button, clock, RAM indicator, right-click actions |
+| Desktop surface | `ferro-desktop.exe` | Wallpaper surface, desktop icons from your Desktop folder, open apps/files, right-click menu |
+| Start menu | `ferro-start.exe` | App search/launch from Start Menu shortcuts, Lock/Sleep/Restart/Shutdown/Task Manager |
+| File Explorer | `ferro-explorer.exe` | Drives, folder navigation, path bar, file open, sizes, keyboard navigation |
+| Shell host | `ferro-shell.exe` | Starts/watches components, installs/restores Winlogon shell safely |
+| Settings surface | `ferro-settings.exe` | System/RAM info, shell status, install/restore shell |
 
-Real numbers depend on machine and which components are running; the repo is built to make that measurable and improvable.
+## Normal Windows vs FerroShell (Rust)
+
+| Metric | Normal Windows shell (Explorer stack) | FerroShell (Rust, native Win32) |
+|---|---|---|
+| Runtime | Explorer + ShellExperienceHost + StartMenuExperienceHost + Search/UI components + services | Small native `.exe` per component, no web runtime |
+| RAM (typical shell surfaces) | Explorer often hundreds of MB across shell pieces on a normal session (varies by system) | Target: single-digit to tens of MB per component (no GC, no Chromium/WebView) |
+| CPU when idle | Background indexing/UI/services can wake CPU | Near 0% when idle; redraws on timer/input only |
+| Open/start time | Shell components load large frameworks/assets | Native Win32 binary cold start target: ~10-50 ms on SSD (machine dependent) |
+| Memory safety | Mixed native/managed codebase, large attack/crash surface | Rust ownership/borrowing prevents whole classes of memory bugs |
+| Binary/build | Large OS component set | `opt-level="z"`, LTO, `codegen-units=1`, `strip=true`, `panic="abort"` |
+| Dependencies | WinUI/XAML/COM/WebView layers | Direct Win32 APIs (`windows-rs`) |
+| Replace/rollback | System components tightly coupled | Reversible: `--install-shell` / `--restore-explorer` |
+
+Numbers above are targets/architecture outcomes, not fake benchmark claims. Actual RAM/ms depend on your PC; the repo is set up so builds are reproducible and measurable.
 
 ## Run
 

@@ -149,7 +149,7 @@ fn paint(hwnd: HWND) {
 
         let bg = CreateSolidBrush(rgb("#11161c"));
         let _ = FillRect(hdc, &rc, bg);
-        let _ = DeleteObject(bg);
+        let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(bg.0));
         SetBkMode(hdc, TRANSPARENT);
 
         draw_label(hdc, "Ferro Explorer", &mut RECT { left: 16, top: 10, right: 260, bottom: 34 }, "#7dd3fc");
@@ -161,7 +161,7 @@ fn paint(hwnd: HWND) {
         let pbr = CreateSolidBrush(rgb(if editing { "#2a3440" } else { "#1a222b" }));
         let mut prc = RECT { left: 16, top: 40, right: rc.right - 16, bottom: 68 };
         let _ = FillRect(hdc, &prc, pbr);
-        let _ = DeleteObject(pbr);
+        let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(pbr.0));
         draw_label(hdc, &format!(" {}{}", path, if editing { "|" } else { "" }), &mut RECT { left: 20, top: 42, right: rc.right - 20, bottom: 66 }, "#e6edf3");
 
         // header
@@ -179,7 +179,7 @@ fn paint(hwnd: HWND) {
             if idx == sel {
                 let br = CreateSolidBrush(rgb("#223041"));
                 let _ = FillRect(hdc, &row, br);
-                let _ = DeleteObject(br);
+                let _ = DeleteObject(windows::Win32::Graphics::Gdi::HGDIOBJ(br.0));
             }
             let prefix = if entry.is_dir { "[DIR] " } else { "      " };
             let name = format!("{}{}", prefix, entry.name);
@@ -266,7 +266,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
 fn main() -> Result<()> {
     let _ = unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
     unsafe {
-        let hinstance: HINSTANCE = GetModuleHandleW(None)?.into();
+        let hinstance = GetModuleHandleW(None)?;
         let class_name = w!("FerroShell.Explorer");
         let wc = WNDCLASSW {
             hInstance: hinstance,
